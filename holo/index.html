@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#040a16" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040a16'/%3E%3Cpolygon points='32,9 15,50 49,50' fill='none' stroke='%23bce4ff' stroke-width='2.4'/%3E%3Cpolygon points='32,4 35,12 43,12 37,17 39,24 32,20 25,24 27,17 21,12 29,12' fill='%23ffe39a'/%3E%3C/svg%3E" />
+  <title>FROST · HOLO — 全息冰霜代码圣诞树</title>
+  <script type="module" crossorigin src="./assets/index-CRKCWvej.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D4XUjJpz.css">
+</head>
+<body data-view="frost" data-theme="frost">
+  <!-- Subtle atmospheric floating code poetry backdrop (visible in Frost & Code mode) -->
+  <div id="code-backdrop" class="code-backdrop" aria-hidden="true">
+    <pre class="code-block code-block-top"><code><span class="c-kw">const</span> frost = <span class="c-kw">new</span> <span class="c-fn">Frost</span>();
+<span class="c-kw">for</span> (<span class="c-kw">const</span> tip <span class="c-kw">of</span> needles) {
+  frost.<span class="c-fn">settle</span>(tip, {
+    tint: <span class="c-str">'warm silver'</span>,
+    weight: <span class="c-num">0.08</span>
+  });
+}</code></pre>
+    <pre class="code-block code-block-mid"><code><span class="c-kw">function</span> <span class="c-fn">windLights</span>(fir) {
+  <span class="c-kw">const</span> silk = <span class="c-fn">spiral</span>(fir, { turns: <span class="c-num">6.5</span> });
+  silk.<span class="c-fn">wind</span>(<span class="c-str">'ice blue'</span>);
+  silk.<span class="c-fn">wind</span>(<span class="c-str">'pale gold'</span>);
+  silk.<span class="c-fn">tuck</span>(star);
+}</code></pre>
+    <div class="code-snowflake" aria-hidden="true"></div>
+  </div>
+
+  <!-- 3D WebGL Hologram Stage -->
+  <div id="canvas-root" aria-label="3D 全息冰霜圣诞树交互场景"></div>
+
+  <!-- Top subtle stage status & quick immersive toggle -->
+  <header id="top-bar" class="top-bar">
+    <div id="stage-pill" class="stage-pill">
+      <span class="stage-dot"></span>
+      <span id="stage-label">流光缠树 · 自动全息循环</span>
+    </div>
+    <div class="top-actions">
+      <button id="btn-music" type="button" class="icon-pill" title="八音盒空灵圣诞音乐" aria-label="开关音乐">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <span id="music-label">音乐</span>
+      </button>
+      <button id="btn-clean" type="button" class="icon-pill" title="隐藏按钮，纯享壁纸/录屏" aria-label="纯净模式">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span>纯净</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Minimal corner exit button when in Clean or Projector mode -->
+  <button id="btn-exit-clean" type="button" class="exit-clean-btn hidden" aria-label="显示控制栏">显示控制</button>
+
+  <!-- Pure-black OLED Hologram Projector HUD -->
+  <div id="projector-hud" class="projector-hud hidden" role="toolbar" aria-label="全息投影控制">
+    <div class="proj-row">
+      <button id="btn-proj-pyramid" type="button" class="proj-btn active">四面金字塔 (4×)</button>
+      <button id="btn-proj-prism" type="button" class="proj-btn">45° 棱镜镜像 (1×)</button>
+      <button id="btn-proj-bright" type="button" class="proj-btn">亮度 +</button>
+      <button id="btn-proj-exit" type="button" class="proj-btn proj-exit">退出投影</button>
+    </div>
+    <p id="proj-tip" class="proj-tip">请将手机亮度调至最高，把透明四棱锥尖端朝下对准屏幕正中央光框放置，关灯即可看到悬浮 3D 全息圣诞树</p>
+  </div>
+
+  <!-- Refined bottom Merry Christmas signature (double-click to customize) -->
+  <div id="merry-title" class="merry-title" title="双击可自定义祝福语">Merry Christmas</div>
+
+  <!-- Sleek floating bottom control dock -->
+  <nav id="holo-dock" class="holo-dock" aria-label="全息形态与演出控制">
+    <div class="dock-group" role="group" aria-label="呈现形态">
+      <button type="button" class="dock-btn active" data-view="frost">霜白代码树</button>
+      <button type="button" class="dock-btn" data-view="cube">3D 全息魔方</button>
+      <button type="button" class="dock-btn" data-view="projector">手机全息投影</button>
+    </div>
+    <div class="dock-sep" aria-hidden="true"></div>
+    <div class="dock-group" role="group" aria-label="全息阶段">
+      <button type="button" class="dock-btn active" data-stage="auto">自动循环</button>
+      <button type="button" class="dock-btn" data-stage="drop">星落</button>
+      <button type="button" class="dock-btn" data-stage="tree">成树</button>
+      <button type="button" class="dock-btn" data-stage="sphere">粒子球</button>
+    </div>
+    <div class="dock-sep" aria-hidden="true"></div>
+    <div class="dock-group" role="group" aria-label="色彩主题">
+      <button type="button" class="dock-btn dock-theme-btn active" data-theme="frost">冰霜银金</button>
+      <button type="button" class="dock-btn dock-theme-btn" data-theme="holo">幻彩全息</button>
+    </div>
+  </nav>
+
+  <!-- Subtle toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>
