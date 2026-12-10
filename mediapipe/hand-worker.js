@@ -101,12 +101,15 @@ self.onmessage = async (ev) => {
   if (msg.type === 'init') {
     try {
       const mpBase = msg.baseUrl || new URL('./', self.location.href).href;
-      const fileset = await FilesetResolver.forVisionTasks(`${mpBase}wasm`);
+      const fileset =
+        msg.wasmLoaderPath && msg.wasmBinaryPath
+          ? { wasmLoaderPath: msg.wasmLoaderPath, wasmBinaryPath: msg.wasmBinaryPath }
+          : await FilesetResolver.forVisionTasks(`${mpBase}wasm`);
+      const baseOptions = msg.modelBuffer
+        ? { modelAssetBuffer: new Uint8Array(msg.modelBuffer), delegate: 'CPU' }
+        : { modelAssetPath: `${mpBase}hand_landmarker.task`, delegate: 'CPU' };
       landmarker = await HandLandmarker.createFromOptions(fileset, {
-        baseOptions: {
-          modelAssetPath: `${mpBase}hand_landmarker.task`,
-          delegate: 'CPU'
-        },
+        baseOptions,
         runningMode: 'VIDEO',
         numHands: 1,
         minHandDetectionConfidence: 0.12,
