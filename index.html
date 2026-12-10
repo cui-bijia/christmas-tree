@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#071022" />
+  <title>WINTER REVERIE · STUDIO — 圣诞快乐劳伦斯先生</title>
+  <script type="module" crossorigin src="./assets/index-Df2ksQYk.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DnP64amc.css">
+</head>
+<body>
+  <div id="canvas-root" aria-label="3D 圣诞雪谷与星河场景"></div>
+
+  <!-- Top-right crisp golden cursive greeting -->
+  <div id="greeting-overlay" class="greeting-overlay" title="双击可自定义祝福语">
+    <div id="greeting-line1" class="greeting-script">Merry</div>
+    <div id="greeting-line2" class="greeting-script greeting-script-sub">Christmas</div>
+  </div>
+
+  <!-- Drag & Drop Photo Overlay -->
+  <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
+    <div class="drop-frame">
+      <svg class="drop-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+        <circle cx="9" cy="10" r="1.8"></circle>
+        <path d="M21 16l-5-4.5L9.5 18l-3-2.5L3 18.5"></path>
+      </svg>
+      <p class="drop-title">松手即可将照片挂上圣诞树</p>
+      <p class="drop-sub">支持一次拖入多张本地图片，并自动保存在当前浏览器中</p>
+    </div>
+  </div>
+
+  <!-- Floating collapsed studio toggle button -->
+  <button id="panel-reopen-btn" type="button" class="reopen-pill hidden" aria-label="展开控制面板">
+    <span class="reopen-dot"></span>
+    <span>控制面板</span>
+  </button>
+
+  <!-- Floating bottom photo preview controls -->
+  <div id="photo-preview-bar" class="photo-preview-bar hidden" role="toolbar" aria-label="照片预览操作">
+    <button id="btn-prev-photo" type="button" class="preview-btn" aria-label="上一张照片">上一张</button>
+    <span id="photo-preview-caption" class="preview-caption">冬日记忆 · 1 / 6</span>
+    <button id="btn-next-photo" type="button" class="preview-btn" aria-label="下一张照片">下一张</button>
+    <button id="btn-close-photo" type="button" class="preview-btn preview-btn-close" aria-label="返回星河">返回</button>
+  </div>
+
+  <!-- Mobile Drawer Tap-Outside Backdrop -->
+  <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- Left Studio Panel (Desktop) / Bottom-Sheet Drawer (Mobile) -->
+  <aside id="studio-panel" class="studio-panel" aria-label="场景控制面板"></aside>
+
+  <!-- Mobile Top-Left Compact Camera Indicator Pill (shown only on <=768px) -->
+  <button id="mobile-cam-pill" type="button" class="mobile-cam-pill" aria-label="切换视角">
+    <span class="reopen-dot"></span>
+    <span id="mobile-cam-label">圣诞主景</span>
+    <span class="mobile-cam-arrow">›</span>
+  </button>
+
+  <!-- Mobile Bottom Thumb Action Bar (shown only on <=768px) -->
+  <nav id="mobile-bar" class="mobile-bar" aria-label="手机端快捷操作">
+    <button id="m-btn-mode" type="button" class="m-bar-btn" aria-label="切换星河与圣诞树">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z"></path></svg>
+      <span id="m-mode-label">星河</span>
+    </button>
+    <button id="m-btn-santa" type="button" class="m-bar-btn" aria-label="看圣诞老人表情特写">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 14.5c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2"></path><circle cx="9" cy="10" r="1"></circle><circle cx="15" cy="10" r="1"></circle></svg>
+      <span>看表情</span>
+    </button>
+    <button id="m-btn-cheer" type="button" class="m-bar-btn m-bar-btn-gold" aria-label="和圣诞老人互动欢呼">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 01-3.46 0"></path></svg>
+      <span>互动</span>
+    </button>
+    <button id="m-btn-music" type="button" class="m-bar-btn" aria-label="开关圣诞音乐">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+      <span id="m-music-label">音乐</span>
+    </button>
+    <button id="m-btn-panel" type="button" class="m-bar-btn" aria-label="展开全部控制面板">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+      <span>设置</span>
+    </button>
+  </nav>
+
+  <!-- Mobile LAN QR Share Modal (opened from Desktop panel) -->
+  <div id="mobile-qr-modal" class="qr-backdrop hidden" role="dialog" aria-modal="true" aria-label="手机端扫码访问">
+    <div class="qr-card">
+      <div class="qr-header">
+        <div>
+          <div class="qr-eyebrow">MOBILE EDITION · 手机端直连</div>
+          <h3 class="qr-title">手机扫码打开 3D 圣诞树</h3>
+        </div>
+        <button id="qr-close-btn" type="button" class="gesture-close" aria-label="关闭弹窗">×</button>
+      </div>
+      <div id="qr-svg-box" class="qr-svg-box">正在生成局域网二维码…</div>
+      <div id="qr-url-text" class="qr-url-text">http://localhost:5173/</div>
+      <p id="qr-tip-text" class="qr-tip">手机与电脑连同一个 Wi-Fi（或手机开热点给电脑连），直接用微信/相机扫码即可全屏触控体验！也可直接把桌面「圣诞树-直接打开版.html」发到手机用浏览器离线打开。</p>
+      <button id="qr-copy-btn" type="button" class="studio-btn studio-btn-gold studio-btn-block">复制手机访问链接</button>
+    </div>
+  </div>
+
+  <!-- Opening Guide Modal Root -->
+  <div id="guide-modal-root"></div>
+
+  <!-- Hidden File Inputs -->
+  <input id="photo-file-input" type="file" accept="image/*" multiple class="sr-only" />
+  <input id="photo-append-input" type="file" accept="image/*" multiple class="sr-only" />
+  <input id="audio-file-input" type="file" accept="audio/*" class="sr-only" />
+
+  <!-- Optional Warm Softbox Screen Fill-Light for Dark Midnight Rooms -->
+  <div id="gesture-fill-light" class="gesture-fill-light hidden" aria-hidden="true"></div>
+
+  <!-- Webcam Gesture PiP with Live 21-Joint Golden Skeleton Overlay -->
+  <div id="gesture-pip" class="gesture-pip hidden" aria-live="polite">
+    <div class="gesture-stage">
+      <video id="gesture-video" autoplay playsinline muted></video>
+      <canvas id="gesture-canvas" class="gesture-canvas"></canvas>
+      <div id="gesture-wait-hint" class="gesture-wait-hint hidden">
+        <span class="gesture-wait-badge">等待相机授权</span>
+        <span class="gesture-wait-text">请点左上角弹窗里的<br><strong>「访问网站时允许」</strong></span>
+      </div>
+    </div>
+    <div class="gesture-hud">
+      <span id="gesture-status" class="gesture-label">手势识别准备中…</span>
+      <div class="gesture-actions">
+        <button id="gesture-fill-btn" type="button" class="gesture-mini-btn" title="深夜暗光时开启屏幕柔光补光，大幅提升手势识别率">补光</button>
+        <button id="gesture-switch-btn" type="button" class="gesture-mini-btn hidden" title="切换摄像头设备">换镜</button>
+        <button id="gesture-stop-btn" type="button" class="gesture-close" aria-label="关闭摄像头手势">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M2 2l8 8M10 2l-8 8" stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="gesture-legend" class="gesture-legend">距镜头 30~50cm 露出整手 · 张掌/握拳/捏合/V字</div>
+  </div>
+
+  <!-- Floating Quick Multi-Angle & Zoom Inspection Dock (bottom-right) -->
+  <div id="camera-dock" class="camera-dock" role="toolbar" aria-label="快捷多视角与缩放控制">
+    <button id="dock-prev-cam" type="button" class="dock-btn" title="上一个视角 ([)">‹</button>
+    <span id="dock-cam-label" class="dock-label">圣诞主景</span>
+    <button id="dock-next-cam" type="button" class="dock-btn" title="下一个视角 (])">›</button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button id="dock-zoom-in" type="button" class="dock-btn" title="放大细节 (+)">+</button>
+    <button id="dock-zoom-out" type="button" class="dock-btn" title="缩小拉远 (-)">−</button>
+  </div>
+
+  <!-- Floating Interactive Character/Landmark Hover Tooltip -->
+  <div id="hover-tooltip" class="hover-tooltip hidden" aria-hidden="true"></div>
+
+  <!-- Bottom subtle toast feedback -->
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+</body>
+</html>
