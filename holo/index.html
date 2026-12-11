@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#040a16" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040a16'/%3E%3Cpolygon points='32,9 15,50 49,50' fill='none' stroke='%23bce4ff' stroke-width='2.4'/%3E%3Cpolygon points='32,4 35,12 43,12 37,17 39,24 32,20 25,24 27,17 21,12 29,12' fill='%23ffe39a'/%3E%3C/svg%3E" />
   <title>FROST · HOLO — 全息冰霜代码圣诞树</title>
-  <script type="module" crossorigin src="./assets/index-S106peoG.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CeN8HttN.css">
+  <script type="module" crossorigin src="./assets/index-CKo-_gmE.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-OW5NTZrX.css">
 </head>
 <body data-view="frost" data-theme="frost" data-stage="auto">
   <!-- Subtle atmospheric floating code poetry backdrop (single-screen frost view) -->
@@ -35,6 +35,51 @@
 
   <!-- Subtle Edge Shimmer on Finger Snap (`啪！`) -->
   <div id="snap-flash" class="snap-flash" aria-hidden="true"></div>
+
+  <!-- Left-Half Poetic Winter Blessing Letter (revealed gracefully after Dual-Stage tree forms!) -->
+  <section id="dual-blessing" class="dual-blessing hidden" aria-live="polite">
+    <div class="db-eyebrow">
+      <span class="db-rule"></span>
+      <span>WINTER LETTER</span>
+      <span class="db-rule"></span>
+    </div>
+    <div id="db-to" class="db-to">TO: 亲爱的你</div>
+    <div id="db-lines" class="db-lines"></div>
+    <div id="db-from" class="db-from">— Merry Christmas · 顺问冬安</div>
+    <div class="db-actions">
+      <button id="btn-edit-blessing" type="button" class="db-mini-btn">✎ 写专属祝福</button>
+      <button id="btn-share-blessing" type="button" class="db-mini-btn">✦ 复制祝福链接</button>
+    </div>
+  </section>
+
+  <!-- Sleek Obsidian Glass Blessing Customizer Modal -->
+  <div id="blessing-modal" class="blessing-modal hidden" role="dialog" aria-modal="true" aria-labelledby="bm-title">
+    <div class="bm-card">
+      <div class="bm-head">
+        <span id="bm-title" class="bm-title">定制你的冬日祝福信</span>
+        <button id="bm-close" type="button" class="gesture-close" aria-label="关闭">×</button>
+      </div>
+      <label class="bm-field">
+        <span>致收件人</span>
+        <input id="bm-to-input" type="text" maxlength="32" placeholder="TO: 亲爱的你" />
+      </label>
+      <label class="bm-field">
+        <span>冬日寄语（每行一句，呈现逐行浮现效果）</span>
+        <textarea id="bm-body-input" rows="5" maxlength="240" placeholder="世上本没有圣诞老人，&#10;所有的礼物与惊喜，&#10;都来自于爱你的人。"></textarea>
+      </label>
+      <label class="bm-field">
+        <span>落款签名</span>
+        <input id="bm-from-input" type="text" maxlength="40" placeholder="— Merry Christmas · 顺问冬安" />
+      </label>
+      <div class="bm-foot">
+        <button id="bm-reset" type="button" class="bm-btn">恢复默认</button>
+        <div class="bm-foot-right">
+          <button id="bm-copy-link" type="button" class="bm-btn">✦ 复制专属分享链接</button>
+          <button id="bm-save" type="button" class="bm-btn bm-btn-primary">保存生效</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Live-Coding Synchronized `noel.js` Typewriter Panel -->
   <aside id="noel-code-panel" class="noel-code-panel hidden" aria-live="off">
