@@ -8,11 +8,11 @@
   <meta name="theme-color" content="#040a16" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040a16'/%3E%3Cpolygon points='32,9 15,50 49,50' fill='none' stroke='%23bce4ff' stroke-width='2.4'/%3E%3Cpolygon points='32,4 35,12 43,12 37,17 39,24 32,20 25,24 27,17 21,12 29,12' fill='%23ffe39a'/%3E%3C/svg%3E" />
   <title>FROST · HOLO — 全息冰霜代码圣诞树</title>
-  <script type="module" crossorigin src="./assets/index-C3EHmJmj.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-2J-hS-c-.css">
+  <script type="module" crossorigin src="./assets/index-Z9F9kbt9.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B5W9Ot5l.css">
 </head>
-<body data-view="frost" data-theme="frost" data-stage="auto">
-  <!-- Subtle atmospheric floating code poetry backdrop (visible in standard Frost & Code view) -->
+<body data-view="frost" data-theme="frost" data-stage="auto" data-role="main">
+  <!-- Subtle atmospheric floating code poetry backdrop -->
   <div id="code-backdrop" class="code-backdrop" aria-hidden="true">
     <pre class="code-block code-block-top"><code><span class="c-kw">const</span> frost = <span class="c-kw">new</span> <span class="c-fn">Frost</span>();
 <span class="c-kw">for</span> (<span class="c-kw">const</span> tip <span class="c-kw">of</span> needles) {
@@ -30,13 +30,13 @@
     <div class="code-snowflake" aria-hidden="true"></div>
   </div>
 
-  <!-- Live-Coding Synchronized `noel.js` Typewriter Panel (left side in 代码剧场 stage) -->
+  <!-- Live-Coding Synchronized `noel.js` Typewriter Panel -->
   <aside id="noel-code-panel" class="noel-code-panel hidden" aria-live="off">
     <div class="noel-tab">noel.js</div>
     <div id="noel-code-lines" class="noel-code-lines"></div>
   </aside>
 
-  <!-- Romantic Winter Blessing Card (right side, reveals on `write("Merry Christmas");`, double-click to edit!) -->
+  <!-- Romantic Winter Blessing Card (`write("Merry Christmas");`) -->
   <aside id="noel-blessing" class="noel-blessing hidden" title="双击可自定义收件人与冬日祝福语">
     <div id="noel-blessing-title" class="noel-blessing-title">Merry Christmas</div>
     <div id="noel-blessing-to" class="noel-blessing-to">TO: 亲爱的你</div>
@@ -47,13 +47,18 @@
 祝眉目舒展，顺问冬安。</div>
   </aside>
 
+  <!-- Drag & Drop Photo Overlay -->
+  <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
+    <div class="drop-box">松手即可将照片加入 3D 环绕星环（仅保存在当前设备本地）</div>
+  </div>
+
   <!-- 3D WebGL Hologram Stage -->
   <div id="canvas-root" aria-label="3D 全息冰霜圣诞树交互场景"></div>
 
   <!-- Optional Warm Screen Fill-Light for Dark-Room Webcam Hand Tracking -->
   <div id="gesture-fill-light" class="gesture-fill-light hidden" aria-hidden="true"></div>
 
-  <!-- Floating Webcam Gesture PiP with Live Skeleton & Progress Bar -->
+  <!-- Floating Webcam Gesture PiP -->
   <div id="gesture-pip" class="gesture-pip hidden" aria-live="polite">
     <div class="gesture-stage">
       <video id="gesture-video" autoplay playsinline muted></video>
@@ -71,18 +76,46 @@
         <button id="gesture-stop-btn" type="button" class="gesture-close" aria-label="关闭手势">×</button>
       </div>
     </div>
-    <div id="gesture-legend" class="gesture-legend">张掌粒子球 · 握拳成树 · V字代码剧场 · 捏合换色</div>
+    <div id="gesture-legend" class="gesture-legend">张掌粒子球 · 握拳成树 · V字剧场/雪橇 · 捏合看图/换色</div>
   </div>
+
+  <!-- Hidden Photo Input -->
+  <input id="photo-input" type="file" accept="image/*" multiple class="hidden" />
 
   <!-- Top bar -->
   <header id="top-bar" class="top-bar">
     <div id="stage-pill" class="stage-pill">
       <span class="stage-dot"></span>
-      <span id="stage-label">流光缠树 · 自动全息循环</span>
+      <span id="stage-label">霜白圣诞树 · 自动循环</span>
+      <span id="fps-badge" class="fps-badge">-- FPS</span>
     </div>
     <div class="top-actions">
-      <button id="btn-gesture" type="button" class="icon-pill" title="开启摄像头隔空手势控制" aria-label="开关手势">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <button id="btn-sleigh" type="button" class="icon-pill" title="召唤发光粒子圣诞老人与双驯鹿飞跃星空">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 17h14a4 4 0 0 0 4-4V9"></path>
+          <path d="M5 17v-5h8l2-3h3"></path>
+          <path d="M2 20h17"></path>
+        </svg>
+        <span>雪橇</span>
+      </button>
+      <button id="btn-split" type="button" class="icon-pill desktop-only" title="新建左屏联动窗口：圣诞老人雪橇跨屏飞进右屏圣诞树！">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <line x1="12" y1="4" x2="12" y2="20"></line>
+        </svg>
+        <span id="split-label">双屏联动</span>
+      </button>
+      <button id="btn-photos" type="button" class="icon-pill" title="开启 / 关闭 3D 环绕照片墙">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <circle cx="9" cy="10" r="1.5"></circle>
+          <path d="M21 16l-5-5-6 6-3-3-4 4"></path>
+        </svg>
+        <span id="photos-label">照片</span>
+      </button>
+      <button id="btn-upload-photos" type="button" class="icon-pill hidden" title="从相册/本地导入自己的照片挂入 3D 星环">+ 导入</button>
+      <button id="btn-gesture" type="button" class="icon-pill" title="开启摄像头隔空手势控制">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 11V6a2 2 0 0 0-4 0"></path>
           <path d="M14 10V4a2 2 0 0 0-4 0v6"></path>
           <path d="M10 10.5V6a2 2 0 0 0-4 0v8"></path>
@@ -90,16 +123,16 @@
         </svg>
         <span id="gesture-btn-label">手势</span>
       </button>
-      <button id="btn-music" type="button" class="icon-pill" title="八音盒空灵圣诞音乐" aria-label="开关音乐">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <button id="btn-music" type="button" class="icon-pill" title="八音盒空灵圣诞音乐">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18V5l12-2v13"></path>
           <circle cx="6" cy="18" r="3"></circle>
           <circle cx="18" cy="16" r="3"></circle>
         </svg>
         <span id="music-label">音乐</span>
       </button>
-      <button id="btn-clean" type="button" class="icon-pill" title="隐藏按钮，纯享壁纸/录屏" aria-label="纯净模式">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <button id="btn-clean" type="button" class="icon-pill" title="隐藏按钮，纯享壁纸/录屏">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
           <circle cx="12" cy="12" r="3"></circle>
         </svg>
@@ -109,6 +142,13 @@
   </header>
 
   <button id="btn-exit-clean" type="button" class="exit-clean-btn hidden" aria-label="显示控制栏">显示控制</button>
+
+  <!-- Left Split-Screen Slave Window HUD (`?role=sleigh`) -->
+  <div id="slave-hud" class="slave-hud hidden">
+    <div class="slave-title">Merry Christmas</div>
+    <p id="slave-sub" class="slave-sub">左屏雪橇星空已联动 · 请将此窗口与主窗口左右并排贴紧</p>
+    <button id="btn-slave-launch" type="button" class="icon-pill active">发射雪橇跨屏飞跃 →</button>
+  </div>
 
   <!-- Pure-black OLED Hologram Projector HUD -->
   <div id="projector-hud" class="projector-hud hidden" role="toolbar" aria-label="全息投影控制">
@@ -121,7 +161,7 @@
     <p id="proj-tip" class="proj-tip">请将手机亮度调至最高，把透明四棱锥尖端朝下对准屏幕正中央虚线框放置，关灯即可看到悬浮 3D 全息圣诞树</p>
   </div>
 
-  <!-- Bottom Merry Christmas signature (hidden during noel.js blessing reveal to avoid duplicate title) -->
+  <!-- Bottom Merry Christmas signature -->
   <div id="merry-title" class="merry-title" title="双击可自定义祝福语">Merry Christmas</div>
 
   <!-- Sleek floating bottom control dock -->
