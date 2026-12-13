@@ -4804,15 +4804,15 @@ void main() {
         return s;
       }
 
-      // Delicate feathery frost-fern ridged noise (authentic frozen glass ice needles, NOT cobweb nets!)
+      // Feathery dendritic window-frost crystals & sharp ice needles
       float frostFern(vec2 p) {
         float n1 = 1.0 - abs(vnoise(p) * 2.0 - 1.0);
-        float n2 = 1.0 - abs(vnoise(p * 2.15 + vec2(n1 * 0.9, -n1 * 0.7)) * 2.0 - 1.0);
-        float n3 = 1.0 - abs(vnoise(p * 4.4 - vec2(n2 * 0.7, n1 * 0.8)) * 2.0 - 1.0);
-        return n1 * n1 * 0.48 + n2 * n2 * n2 * 0.36 + n3 * n3 * n3 * 0.24;
+        float n2 = 1.0 - abs(vnoise(p * 2.15 + vec2(n1 * 0.95, -n1 * 0.72)) * 2.0 - 1.0);
+        float n3 = 1.0 - abs(vnoise(p * 4.45 - vec2(n2 * 0.75, n1 * 0.82)) * 2.0 - 1.0);
+        return n1 * n1 * 0.46 + n2 * n2 * n2 * 0.38 + n3 * n3 * n3 * 0.28;
       }
 
-      // Single fast Voronoi pass (evaluated ONLY inside the tight inlaid ice rim!) for real crystal shard glints
+      // Single fast Voronoi crystal facet pass (evaluated ONLY inside the tight inlaid ice crust!)
       vec2 voronoiShard(vec2 x) {
         vec2 n = floor(x);
         vec2 f = fract(x);
@@ -4851,16 +4851,16 @@ void main() {
         float dTop = sy - q.y;
         float edgeDist = min(min(dLeft, dRight), min(dBottom, dTop));
 
-        // Early-discard the central ~62% of the viewport for locked 144 FPS
-        if (edgeDist > 0.28) discard;
+        // Early-discard clear center while giving rising mist plumes generous room to curl without hard clipping!
+        if (edgeDist > 0.36) discard;
 
         float cx = min(dLeft, dRight);
         float cy = min(dBottom, dTop);
         float cornerDist = length(vec2(cx, cy));
-        float cornerGlow = 1.0 - smoothstep(0.0, 0.26, cornerDist);
-        float cornerTight = 1.0 - smoothstep(0.0, 0.16, cornerDist);
+        float cornerGlow = 1.0 - smoothstep(0.0, 0.32, cornerDist);
+        float cornerTight = 1.0 - smoothstep(0.0, 0.21, cornerDist);
 
-        // Continuous clockwise perimeter progress [0, 1) for travelling luminous "溜边" glint
+        // Continuous clockwise perimeter progress [0, 1) for travelling luminous "溜边" streams
         float perimTotal = 2.0 * (sx + sy);
         float perimDist = 0.0;
         if (dTop <= dBottom && dTop <= dLeft && dTop <= dRight) {
@@ -4874,121 +4874,141 @@ void main() {
         }
         float perimU = perimDist / max(0.001, perimTotal);
 
-        // Flash-freeze growth wave: crystallizes from all 4 corners and wraps rapidly around the edges
+        // Dramatic flash-freeze crystallization wave racing out of all 4 corners around the full perimeter
         float freezeCurve = uFreeze * uFreeze * (3.0 - 2.0 * uFreeze);
-        float cornerWave = clamp(freezeCurve * 1.42 - (1.0 - cornerGlow) * 0.34, 0.0, 1.0);
+        float cornerWave = clamp(freezeCurve * 1.44 - (1.0 - cornerGlow) * 0.34, 0.0, 1.0);
         float grow = mix(cornerWave, freezeCurve, 0.42);
         if (grow <= 0.002) discard;
 
-        // Travelling silky "溜边" moonlight pulses gliding around the 4 sides + fresh trigger sweep
-        float p1 = abs(fract(perimU - uTime * 0.085) - 0.5) * 2.0;
-        float sweep1 = pow(max(0.0, 1.0 - p1 * 4.4), 3.0);
-        float p2 = abs(fract(perimU + uTime * 0.062 + 0.5) - 0.5) * 2.0;
-        float sweep2 = pow(max(0.0, 1.0 - p2 * 5.0), 3.0) * 0.72;
-        float burstSweep = uBurst * (0.55 + 0.75 * pow(max(0.0, 1.0 - abs(fract(perimU - (1.0 - uBurst) * 1.25) - 0.5) * 3.6), 2.0));
-        float trimSheen = sweep1 + sweep2 + burstSweep;
+        // Three rich silky travelling "溜边" frost-light pulses gliding around all 4 sides + trigger burst sweep
+        float p1 = abs(fract(perimU - uTime * 0.09) - 0.5) * 2.0;
+        float sweep1 = pow(max(0.0, 1.0 - p1 * 3.4), 2.6);
+        float p2 = abs(fract(perimU + uTime * 0.068 + 0.5) - 0.5) * 2.0;
+        float sweep2 = pow(max(0.0, 1.0 - p2 * 3.8), 2.6) * 0.82;
+        float p3 = abs(fract(perimU - uTime * 0.045 + 0.25) - 0.5) * 2.0;
+        float sweep3 = pow(max(0.0, 1.0 - p3 * 4.5), 3.0) * 0.55;
+        float burstSweep = uBurst * (0.65 + 0.85 * pow(max(0.0, 1.0 - abs(fract(perimU - (1.0 - uBurst) * 1.25) - 0.5) * 3.4), 2.0));
+        float trimSheen = sweep1 + sweep2 + sweep3 + burstSweep;
 
-        // --- 1. Luminous "溜边" Perimeter Ice Trim (Crisp Outer Bezel + Delicate Inner Filigree) ---
-        float outerLine = (1.0 - smoothstep(0.0, 0.0046, edgeDist)) * grow;
-        float outerHalo = (1.0 - smoothstep(0.0, 0.022, edgeDist));
-        outerHalo = outerHalo * outerHalo * 0.42 * grow;
-        // Subtle fine inner pinstripe frost trim inset by ~0.0085 with organic crystalline shimmer
-        float pinNoise = 0.65 + 0.35 * vnoise(q * 34.0);
-        float innerPin = (1.0 - smoothstep(0.0, 0.0026, abs(edgeDist - 0.0095))) * pinNoise * 0.48 * grow;
-        float trimGlow = outerLine * (0.95 + trimSheen * 1.25) + outerHalo * (0.65 + trimSheen * 0.75) + innerPin * (0.62 + trimSheen * 1.10);
+        // --- 1. Unmistakable Frozen "溜边" Perimeter Filigree (Crisp Ice Bezel + Sculpted Inner Frost Rim) ---
+        float outerLine = (1.0 - smoothstep(0.0, 0.0072, edgeDist)) * grow;
+        float outerHalo = 1.0 - smoothstep(0.0, 0.038, edgeDist);
+        outerHalo = outerHalo * outerHalo * 0.62 * grow;
 
-        // --- 2. Feathery Inlaid Ice Crystals & Crystalline Frost Ferns ("镶嵌冰晶" — zero cobweb net!) ---
+        // Delicate crystalline inner pinstripe "溜边" inset ~0.013 with frosty bead shimmer
+        float pinNoise = 0.62 + 0.38 * vnoise(q * 32.0 + vec2(1.2, 2.7));
+        float innerPin = (1.0 - smoothstep(0.0, 0.0038, abs(edgeDist - 0.0135))) * pinNoise * 0.72 * grow;
+        // Soft second frosty trace hugging the inner fringe of the ice rim
+        float iceTraceLine = 0.0;
+
+        // --- 2. Rich Feathery Inlaid Ice Crystals, Frost Ferns & Corner Icicle Clusters ("冰封镶边") ---
         float iceFrost = 0.0;
         float iceSparkle = 0.0;
         float iceShardSpec = 0.0;
 
-        if (edgeDist < 0.135) {
-          float fern = frostFern(q * 15.5 + vec2(2.3, -1.4));
-          float microNeedle = frostFern(q * 32.0 - vec2(4.1, 1.8));
-          // Sculpted crystalline reach: delicate along straight edges, richer sculpted ice clusters in 4 corners!
+        if (edgeDist < 0.185) {
+          float fern = frostFern(q * 14.2 + vec2(2.3, -1.4));
+          float microNeedle = frostFern(q * 30.0 - vec2(4.1, 1.8));
+          // Sharp crystalline needles protruding organically inward along the edges
+          float icicleSpikes = pow(max(0.0, 1.0 - abs(vnoise(q * 24.0 + vec2(0.8, 3.1)) * 2.0 - 1.0)), 2.2);
+
           float iceReach = (
-            0.011
-            + cornerTight * 0.056
-            + fern * (0.024 + cornerGlow * 0.048)
+            0.018
+            + cornerTight * 0.072
+            + fern * (0.036 + cornerGlow * 0.068)
+            + icicleSpikes * (0.016 + cornerGlow * 0.028)
           ) * grow;
 
-          // Smooth feathered crystalline fade inward (NO blunt solid wall!)
-          float iceEnv = 1.0 - smoothstep(iceReach * 0.25, iceReach + 0.016, edgeDist);
-          // Delicate frost-fern crystalline veins radiating inward off the frozen border
-          float fernVeins = pow(max(0.0, fern), 1.65) * 0.78 + pow(max(0.0, microNeedle), 2.1) * 0.55;
-          iceFrost = iceEnv * (0.18 + fernVeins * 0.76) * (0.68 + cornerTight * 0.55);
+          // Feathered organic ice crust encroaching smoothly from the edges
+          float iceEnv = 1.0 - smoothstep(iceReach * 0.18, iceReach + 0.022, edgeDist);
+          float fernVeins = pow(max(0.0, fern), 1.45) * 0.92 + pow(max(0.0, microNeedle), 1.85) * 0.66;
+          iceFrost = iceEnv * (0.26 + fernVeins * 0.88 + icicleSpikes * 0.34) * (0.78 + cornerTight * 0.62);
 
-          // Tiny embedded angular ice-prism facets ONLY right inside the frosted edge crust
-          vec2 shard = voronoiShard(q * 34.0 + vec2(1.7, 3.2));
-          float facetBevel = pow(max(0.0, 1.0 - smoothstep(0.0, 0.09, shard.x)), 2.4);
-          float shardBody = smoothstep(0.55, 0.96, shard.y) * (1.0 - smoothstep(0.0, 0.035 + cornerTight * 0.052, edgeDist));
-          iceShardSpec = iceEnv * (facetBevel * 0.42 * (0.45 + trimSheen * 0.95) + shardBody * 0.34);
+          // Luminous frost-edge contour tracing the irregular crystalline boundary ("溜边冰缘")
+          float rimEdgeD = abs(edgeDist - iceReach * 0.92);
+          iceTraceLine = (1.0 - smoothstep(0.0, 0.0068, rimEdgeD)) * smoothstep(0.008, 0.026, iceReach) * 0.56 * grow;
 
-          // Pinpoint diamond crystal glints winking inside the inlaid frost
-          float wink = sin(uTime * (2.4 + shard.y * 4.8) + shard.y * 41.0);
-          iceSparkle = iceEnv * pow(max(0.0, wink), 14.0) * step(0.62, shard.y) * (0.95 + trimSheen * 0.9);
+          // Embedded crystalline ice-prism facets catching bright glacial refraction
+          vec2 shard = voronoiShard(q * 31.0 + vec2(1.7, 3.2));
+          float facetBevel = pow(max(0.0, 1.0 - smoothstep(0.0, 0.105, shard.x)), 2.1);
+          float shardBody = smoothstep(0.48, 0.94, shard.y) * (1.0 - smoothstep(0.0, 0.048 + cornerTight * 0.068, edgeDist));
+          iceShardSpec = iceEnv * (facetBevel * 0.54 * (0.52 + trimSheen * 0.95) + shardBody * 0.44);
+
+          // Crisp diamond crystal twinkles winking across the inlaid ice crust
+          float wink = sin(uTime * (2.3 + shard.y * 4.8) + shard.y * 41.0);
+          iceSparkle = iceEnv * pow(max(0.0, wink), 12.0) * step(0.56, shard.y) * (1.15 + trimSheen * 0.95);
         }
 
-        // --- 3. Luscious Billowing Upward-Rising Cold Mist ("边缘升起雾气") ---
-        // Advecting q.y by -uTime causes ghostly dry-ice cold vapor to continuously CURL AND RISE UPWARD!
-        vec2 sway1 = vec2(sin(q.y * 4.6 - uTime * 0.62 + q.x * 1.9) * 0.16, 0.0);
-        float vaporA = fbm3(vec2(q.x * 3.1, q.y * 2.5 - uTime * 0.20) + sway1);
-        vec2 sway2 = vec2(-cos(q.y * 6.8 - uTime * 0.95 - q.x * 2.8) * 0.12, 0.0);
-        float vaporB = fbm3(vec2(q.x * 6.0 + 3.7, q.y * 4.2 - uTime * 0.33) + sway2);
+        float trimGlow =
+          outerLine * (1.15 + trimSheen * 1.35)
+          + outerHalo * (0.78 + trimSheen * 0.85)
+          + innerPin * (0.82 + trimSheen * 1.15)
+          + iceTraceLine * (0.68 + trimSheen * 0.95);
 
-        // Billowing layered cloud wisps (silky contrast so individual rising vapor tendrils are unmistakably visible!)
-        float wisp = smoothstep(0.26, 0.80, vaporA * 0.58 + vaporB * 0.52);
-        float fineTendril = smoothstep(0.46, 0.86, vaporB) * 0.48;
+        // --- 3. Lush, Unmistakable Upward-Rising Cold Mist & Glacial Fog Plumes ("边缘升起雾气") ---
+        // Vertically stretched & curled fBM advected steadily upward (-uTime) -> unmistakable billowing dry-ice mist!
+        vec2 sway1 = vec2(sin(q.y * 4.2 - uTime * 0.68 + q.x * 1.8) * 0.20, 0.0);
+        float vaporA = fbm3(vec2(q.x * 2.8, q.y * 2.1 - uTime * 0.24) + sway1);
+        vec2 sway2 = vec2(-cos(q.y * 6.4 - uTime * 1.02 - q.x * 2.6) * 0.15, 0.0);
+        float vaporB = fbm3(vec2(q.x * 5.4 + 3.7, q.y * 3.6 - uTime * 0.38) + sway2);
 
-        // Generous rising vapor from bottom frozen ledge + curling upward up left & right edges + 4 corners
-        float botRise = 1.0 - smoothstep(0.0, 0.16 + vaporA * 0.115, dBottom);
-        botRise = botRise * botRise;
+        // High-contrast curling wisps & rising misty tongues
+        float cloudMix = vaporA * 0.56 + vaporB * 0.54;
+        float wisp = smoothstep(0.22, 0.76, cloudMix);
+        float curlingPlume = smoothstep(0.42, 0.82, vaporB) * 0.65;
 
+        // Bottom edge: generous thick cold mist curling and rising visibly up into the lower frame!
+        float botReach = 0.22 + vaporA * 0.135 + curlingPlume * 0.05;
+        float botRise = pow(max(0.0, 1.0 - smoothstep(0.0, botReach, dBottom)), 1.48);
+
+        // Left & Right edges: swirling cold vapor climbing upward along the icy left & right borders!
         float sideDist = min(dLeft, dRight);
-        float lowerBias = 1.0 - vUv.y * 0.45;
-        float sideRise = 1.0 - smoothstep(0.0, (0.095 + vaporB * 0.075) * (0.75 + 0.45 * lowerBias), sideDist);
-        sideRise = sideRise * sideRise;
+        float lowerBias = 1.0 - vUv.y * 0.36;
+        float sideReach = (0.14 + vaporB * 0.095 + vaporA * 0.045) * (0.76 + 0.44 * lowerBias);
+        float sideRise = pow(max(0.0, 1.0 - smoothstep(0.0, sideReach, sideDist)), 1.52);
 
-        float topHaze = (1.0 - smoothstep(0.0, 0.075 + vaporA * 0.045, dTop));
-        topHaze = topHaze * topHaze * 0.58;
+        // Top edge: eerie chilled frost vapor spilling softly down off the upper frozen trim
+        float topReach = 0.105 + vaporA * 0.065;
+        float topHaze = pow(max(0.0, 1.0 - smoothstep(0.0, topReach, dTop)), 1.55) * 0.76;
 
-        float cornerPool = (1.0 - smoothstep(0.0, 0.24 + vaporA * 0.055, cornerDist));
-        cornerPool = cornerPool * cornerPool * 0.88;
+        // 4 Corners: lush atmospheric frost fog banks pooling gracefully in every corner
+        float cornerPool = pow(max(0.0, 1.0 - smoothstep(0.0, 0.30 + vaporA * 0.075, cornerDist)), 1.45) * 0.96;
 
         float mistEnv = max(max(botRise, sideRise), max(topHaze, cornerPool));
-        float mistEnergy = mistEnv * (0.24 + 0.76 * wisp + fineTendril) * (0.52 + uBurst * 0.24) * grow;
+        // Soft ethereal inner-edge frost veil + rich curling rising plumes
+        float mistEnergy = mistEnv * (0.34 + 0.78 * wisp + curlingPlume * 0.55) * (0.78 + uBurst * 0.28) * grow;
 
         // --- 4. 3-Theme Glacial Palette Harmonization (Frost / Rose / Holo) ---
-        vec3 frostIce = vec3(0.56, 0.84, 1.0);
+        vec3 frostIce = vec3(0.54, 0.85, 1.0);
         vec3 frostCore = vec3(0.95, 0.99, 1.0);
-        vec3 frostMist = vec3(0.48, 0.76, 0.98);
+        vec3 frostMist = vec3(0.48, 0.78, 1.0);
 
-        vec3 roseIce = vec3(1.0, 0.64, 0.84);
-        vec3 roseCore = vec3(1.0, 0.95, 0.98);
-        vec3 roseMist = vec3(0.95, 0.62, 0.82);
+        vec3 roseIce = vec3(1.0, 0.62, 0.84);
+        vec3 roseCore = vec3(1.0, 0.96, 0.99);
+        vec3 roseMist = vec3(0.96, 0.62, 0.84);
 
-        float hShift = 0.5 + 0.5 * sin(perimU * 12.56637 + uTime * 0.50);
-        vec3 holoIce = mix(vec3(0.28, 0.96, 0.88), vec3(0.76, 0.58, 1.0), hShift);
+        float hShift = 0.5 + 0.5 * sin(perimU * 12.56637 + uTime * 0.52);
+        vec3 holoIce = mix(vec3(0.24, 0.97, 0.88), vec3(0.76, 0.56, 1.0), hShift);
         vec3 holoCore = vec3(0.94, 1.0, 0.99);
-        vec3 holoMist = mix(vec3(0.26, 0.84, 0.82), vec3(0.64, 0.48, 0.94), hShift);
+        vec3 holoMist = mix(vec3(0.26, 0.88, 0.86), vec3(0.66, 0.48, 0.96), hShift);
 
         vec3 iceTint = frostIce * uThemeW.x + roseIce * uThemeW.y + holoIce * uThemeW.z;
         vec3 coreWhite = frostCore * uThemeW.x + roseCore * uThemeW.y + holoCore * uThemeW.z;
         vec3 mistTint = frostMist * uThemeW.x + roseMist * uThemeW.y + holoMist * uThemeW.z;
 
-        // Pure optical additive composition -> silky glowing mist + diamond-sharp frost + luminous 溜边!
-        vec3 mistRgb = mix(mistTint, coreWhite, wisp * 0.34) * mistEnergy * 0.66;
-        vec3 frostRgb = mix(iceTint, coreWhite, 0.48) * iceFrost * 0.74;
-        vec3 shardRgb = mix(iceTint, coreWhite, 0.76) * iceShardSpec * 0.95 + coreWhite * iceSparkle * 1.15;
-        vec3 trimRgb = mix(iceTint, coreWhite, min(1.0, 0.52 + trimSheen * 0.48)) * trimGlow * 0.78;
+        // Pure optical additive composition -> rich visible rising glacial mist + bold icy 溜边 + encrusted frost!
+        vec3 mistRgb = mix(mistTint, coreWhite, wisp * 0.42) * mistEnergy * 0.92;
+        vec3 frostRgb = mix(iceTint, coreWhite, 0.50) * iceFrost * 0.94;
+        vec3 shardRgb = mix(iceTint, coreWhite, 0.78) * iceShardSpec * 1.18 + coreWhite * iceSparkle * 1.32;
+        vec3 trimRgb = mix(iceTint, coreWhite, min(1.0, 0.55 + trimSheen * 0.45)) * trimGlow * 0.96;
 
         vec3 totalRgb = mistRgb + frostRgb + shardRgb + trimRgb;
         float luma = max(totalRgb.r, max(totalRgb.g, totalRgb.b));
         if (luma <= 0.004) discard;
 
-        gl_FragColor = vec4(min(totalRgb, vec3(1.75)), 1.0);
+        gl_FragColor = vec4(min(totalRgb, vec3(1.95)), 1.0);
       }
-    `}),a=new se(s,r);a.frustumCulled=!1,a.renderOrder=998,e.add(a);const o=i?170:340,l=new Float32Array(o*3),c=new Float32Array(o*4);for(let v=0;v<o;v++){const m=t();let f=0,w=0,b=0;m<.4?(b=0,f=(t()-.5)*1.98,w=-.995+t()*.075):m<.64?(b=1,f=-.995+t()*.075,w=-.96+t()*1.88):m<.88?(b=2,f=.995-t()*.075,w=-.96+t()*1.88):(b=3,f=(t()-.5)*1.98,w=.995-t()*.075),l[v*3]=f,l[v*3+1]=w,l[v*3+2]=b,c[v*4]=t(),c[v*4+1]=.075+t()*.135,c[v*4+2]=7+Math.pow(t(),1.55)*15,c[v*4+3]=t()}const h=new _e;h.setAttribute("position",new kt(l,3)),h.setAttribute("aMeta",new kt(c,4));const u=new Ee({uniforms:n,transparent:!0,depthTest:!1,depthWrite:!1,blending:Se,vertexShader:`
+    `}),a=new se(s,r);a.frustumCulled=!1,a.renderOrder=998,e.add(a);const o=i?210:420,l=new Float32Array(o*3),c=new Float32Array(o*4);for(let v=0;v<o;v++){const m=t();let f=0,w=0,b=0;m<.4?(b=0,f=(t()-.5)*1.98,w=-.995+t()*.085):m<.64?(b=1,f=-.995+t()*.085,w=-.96+t()*1.88):m<.88?(b=2,f=.995-t()*.085,w=-.96+t()*1.88):(b=3,f=(t()-.5)*1.98,w=.995-t()*.085),l[v*3]=f,l[v*3+1]=w,l[v*3+2]=b,c[v*4]=t(),c[v*4+1]=.075+t()*.14,c[v*4+2]=7.8+Math.pow(t(),1.5)*16.5,c[v*4+3]=t()}const h=new _e;h.setAttribute("position",new kt(l,3)),h.setAttribute("aMeta",new kt(c,4));const u=new Ee({uniforms:n,transparent:!0,depthTest:!1,depthWrite:!1,blending:Se,vertexShader:`
       attribute vec4 aMeta;
       uniform float uTime;
       uniform float uFreeze;
@@ -5010,31 +5030,31 @@ void main() {
         float edgeType = position.z;
         vec2 ndc = position.xy;
 
-        float sway = sin(uTime * (1.25 + seed * 1.45) + seed * 24.0) * 0.020;
+        float sway = sin(uTime * (1.25 + seed * 1.45) + seed * 24.0) * 0.022;
         if (edgeType < 0.5) {
-          ndc.y += life * (0.26 + seed * 0.18);
+          ndc.y += life * (0.31 + seed * 0.21);
           ndc.x += sway;
         } else if (edgeType < 1.5) {
-          ndc.y += life * (0.24 + seed * 0.14);
-          ndc.x += life * (0.068 + seed * 0.062) + sway * 0.5;
+          ndc.y += life * (0.28 + seed * 0.16);
+          ndc.x += life * (0.085 + seed * 0.075) + sway * 0.5;
         } else if (edgeType < 2.5) {
-          ndc.y += life * (0.24 + seed * 0.14);
-          ndc.x -= life * (0.068 + seed * 0.062) - sway * 0.5;
+          ndc.y += life * (0.28 + seed * 0.16);
+          ndc.x -= life * (0.085 + seed * 0.075) - sway * 0.5;
         } else {
-          ndc.y -= life * (0.095 + seed * 0.065);
+          ndc.y -= life * (0.11 + seed * 0.075);
           ndc.x += sway * 0.85;
         }
 
-        float fadeIn = smoothstep(0.0, 0.15, life);
-        float fadeOut = 1.0 - smoothstep(0.60, 1.0, life);
-        float twinkle = 0.58 + 0.42 * sin(uTime * (3.4 + seed * 4.2) + seed * 31.0);
+        float fadeIn = smoothstep(0.0, 0.14, life);
+        float fadeOut = 1.0 - smoothstep(0.58, 1.0, life);
+        float twinkle = 0.62 + 0.38 * sin(uTime * (3.4 + seed * 4.2) + seed * 31.0);
         float freezeCurve = uFreeze * uFreeze * (3.0 - 2.0 * uFreeze);
 
-        vAlpha = fadeIn * fadeOut * twinkle * freezeCurve * (0.95 + uBurst * 0.55);
+        vAlpha = fadeIn * fadeOut * twinkle * freezeCurve * (1.05 + uBurst * 0.55);
         vSpin = uTime * (0.60 + seed * 1.35) * (seed > 0.5 ? 1.0 : -1.0) + seed * 6.28318;
 
         gl_Position = vec4(ndc, 0.0, 1.0);
-        gl_PointSize = clamp(sz * uPixelRatio * (0.85 + 0.25 * fadeIn + uBurst * 0.26), 3.0, 26.0);
+        gl_PointSize = clamp(sz * uPixelRatio * (0.90 + 0.25 * fadeIn + uBurst * 0.28), 3.2, 28.0);
       }
     `,fragmentShader:`
       uniform vec3 uThemeW;
@@ -5058,21 +5078,21 @@ void main() {
         float ax2 = max(0.0, 1.0 - abs(q.y) * 9.8) * max(0.0, 1.0 - abs(q.x) * 2.1);
         vec2 q60 = vec2(0.5 * q.x - 0.866 * q.y, 0.866 * q.x + 0.5 * q.y);
         float ax3 = max(0.0, 1.0 - abs(q60.x) * 9.8) * max(0.0, 1.0 - abs(q60.y) * 2.1);
-        float star = (ax1 * ax1 + ax2 * ax2 + ax3 * ax3 * step(0.48, vSeed)) * 0.90;
+        float star = (ax1 * ax1 + ax2 * ax2 + ax3 * ax3 * step(0.45, vSeed)) * 0.92;
 
         float r = length(q);
         float core = max(0.0, 1.0 - r * 3.1);
         core = core * core;
 
-        float shape = crystalBody * 0.65 + star + core * 0.72;
+        float shape = crystalBody * 0.68 + star + core * 0.76;
         if (shape <= 0.02) discard;
 
-        vec3 fCol = mix(vec3(0.60, 0.88, 1.0), vec3(1.0, 1.0, 1.0), min(1.0, core + 0.36));
-        vec3 rCol = mix(vec3(1.0, 0.70, 0.88), vec3(1.0, 0.98, 1.0), min(1.0, core + 0.36));
-        vec3 hCol = mix(vec3(0.32, 1.0, 0.92), vec3(0.95, 0.84, 1.0), step(0.5, vSeed));
+        vec3 fCol = mix(vec3(0.58, 0.88, 1.0), vec3(1.0, 1.0, 1.0), min(1.0, core + 0.36));
+        vec3 rCol = mix(vec3(1.0, 0.68, 0.88), vec3(1.0, 0.98, 1.0), min(1.0, core + 0.36));
+        vec3 hCol = mix(vec3(0.28, 1.0, 0.92), vec3(0.95, 0.84, 1.0), step(0.5, vSeed));
         vec3 col = fCol * uThemeW.x + rCol * uThemeW.y + hCol * uThemeW.z;
 
-        gl_FragColor = vec4(col * 1.38, min(1.0, shape * vAlpha));
+        gl_FragColor = vec4(col * 1.48, min(1.0, shape * vAlpha));
       }
     `}),d=new Bn(h,u);d.frustumCulled=!1,d.renderOrder=999,e.add(d);let p=0,g=0;return{group:e,triggerBurst(){g=1},setPixelRatio(v){n.uPixelRatio.value=v},setAspect(v){n.uAspect.value=Math.max(.25,v)},update({elapsed:v=0,dt:m=.016,targetFreeze:f=0,themeWeights:w=_t.frost.weights,instant:b=!1}){if(b)p=f,g=0;else{const M=f>p?2.15:1.75;p+=(f-p)*Math.min(1,m*M),g>.002&&(g=Math.max(0,g-m*.92))}e.visible=p>.004,e.visible&&(n.uTime.value=v,n.uFreeze.value=p,n.uBurst.value=g,n.uThemeW.value.copy(w))},getFreeze(){return p}}}class V_{constructor(){this.ctx=null,this.master=null,this.delayNode=null,this.playing=!1,this.timer=null,this.step=0,this.sequence=[[67,55],[69,null],[67,60],[64,52],[null,55],[null,60],[67,55],[69,null],[67,60],[64,52],[null,55],[null,60],[74,59],[null,62],[74,55],[71,59],[null,62],[72,60],[null,55],[72,64],[67,52],[null,55],[null,60],[69,57],[69,60],[72,64],[71,59],[69,57],[67,55],[69,60],[67,55],[64,52],[null,55],[74,59],[77,62],[74,59],[71,55],[72,60],[76,64],[72,60],[67,55],[64,52],[67,55],[65,53],[62,50],[60,48],[64,55],[67,60]]}ensureContext(){if(this.ctx)return;const t=window.AudioContext||window.webkitAudioContext;this.ctx=new t,this.master=this.ctx.createGain(),this.master.gain.value=.22,this.delayNode=this.ctx.createDelay(.6),this.delayNode.delayTime.value=.34;const e=this.ctx.createGain();e.gain.value=.34;const n=this.ctx.createBiquadFilter();n.type="lowpass",n.frequency.value=3400,this.delayNode.connect(n),n.connect(e),e.connect(this.delayNode),n.connect(this.master),this.master.connect(this.ctx.destination)}midiToHz(t){return 440*Math.pow(2,(t-69)/12)}playNote(t,e=.24,n=2.4){if(!this.ctx||!t)return;const s=this.ctx.currentTime,r=this.midiToHz(t),a=this.ctx.createOscillator(),o=this.ctx.createOscillator();a.type="sine",o.type="triangle",a.frequency.setValueAtTime(r,s),o.frequency.setValueAtTime(r*2,s);const l=this.ctx.createGain(),c=this.ctx.createGain();l.gain.setValueAtTime(1e-4,s),l.gain.exponentialRampToValueAtTime(e,s+.014),l.gain.exponentialRampToValueAtTime(1e-4,s+n),c.gain.setValueAtTime(1e-4,s),c.gain.exponentialRampToValueAtTime(e*.16,s+.009),c.gain.exponentialRampToValueAtTime(1e-4,s+n*.45),a.connect(l),o.connect(c),l.connect(this.master),l.connect(this.delayNode),c.connect(this.master),a.start(s),o.start(s),a.stop(s+n+.05),o.stop(s+n*.5+.05)}tick(){if(!this.playing)return;const[t,e]=this.sequence[this.step%this.sequence.length];t&&this.playNote(t+12,.22,2.5),e&&this.playNote(e,.12,3.2),this.step++}async toggle(){return this.ensureContext(),this.ctx.state==="suspended"&&await this.ctx.resume(),this.playing?(this.playing=!1,clearInterval(this.timer),this.timer=null,!1):(this.playing=!0,this.tick(),this.timer=setInterval(()=>this.tick(),460),!0)}}class W_{constructor({onSnap:t,onLevel:e,onStateChange:n}={}){this.onSnap=t,this.onLevel=e,this.onStateChange=n,this.active=!1,this.starting=!1,this.stream=null,this.audioCtx=null,this.analyser=null,this.freqData=null,this.rafId=null,this.baselineHigh=.03,this.baselineLow=.04,this.lastSnapAt=0,this.prevHigh=0}async start(){if(this.active||this.starting)return!0;if(window.location.protocol==="file:")throw new Error("离线单文件受浏览器安全策略限制无法调用麦克风，请用 HTTPS 链接打开");if(!navigator.mediaDevices?.getUserMedia)throw new Error("当前浏览器不支持麦克风响指监听");this.starting=!0;try{this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:!1,noiseSuppression:!1,autoGainControl:!1},video:!1});const t=window.AudioContext||window.webkitAudioContext;this.audioCtx=new t,this.audioCtx.state==="suspended"&&await this.audioCtx.resume();const e=this.audioCtx.createMediaStreamSource(this.stream);return this.analyser=this.audioCtx.createAnalyser(),this.analyser.fftSize=1024,this.analyser.smoothingTimeConstant=.12,e.connect(this.analyser),this.freqData=new Uint8Array(this.analyser.frequencyBinCount),this.baselineHigh=.035,this.baselineLow=.04,this.prevHigh=0,this.lastSnapAt=performance.now()-400,this.active=!0,this.starting=!1,this.onStateChange?.(!0),this.loop(),!0}catch(t){this.stop(),this.starting=!1;const e=t?.name||"";throw e==="NotAllowedError"||e==="PermissionDeniedError"?new Error("麦克风权限被阻止：请点击地址栏左侧允许「麦克风」后再试，或直接用摄像头视觉响指"):e==="NotFoundError"||e==="DevicesNotFoundError"?new Error("未检测到麦克风设备，可直接使用摄像头视觉响指或快捷键 Space"):t}}stop(){this.active=!1,this.starting=!1,this.rafId&&(cancelAnimationFrame(this.rafId),this.rafId=null),this.stream&&(this.stream.getTracks().forEach(t=>t.stop()),this.stream=null),this.audioCtx&&(this.audioCtx.close().catch(()=>{}),this.audioCtx=null),this.analyser=null,this.freqData=null,this.onLevel?.(0),this.onStateChange?.(!1)}loop(){if(!this.active||!this.analyser||!this.freqData||!this.audioCtx)return;this.analyser.getByteFrequencyData(this.freqData);const t=this.audioCtx.sampleRate/this.analyser.fftSize,e=Math.max(1,Math.floor(80/t)),n=Math.min(this.freqData.length-1,Math.ceil(520/t));let s=0;for(let v=e;v<=n;v++)s+=this.freqData[v];const r=s/Math.max(1,n-e+1)/255,a=Math.max(n+1,Math.floor(1700/t)),o=Math.min(this.freqData.length-1,Math.ceil(6800/t));let l=0,c=0;for(let v=a;v<=o;v++){const m=this.freqData[v]/255;l+=m,m>c&&(c=m)}const h=l/Math.max(1,o-a+1),u=h-this.prevHigh,d=performance.now();this.onLevel?.(Math.min(1,h*3.8));const p=h>Math.max(.11,this.baselineHigh*2.85)&&c>.28&&u>.055&&h>r*1.18;p&&d-this.lastSnapAt>760&&(this.lastSnapAt=d,this.onSnap?.({strength:Math.min(1,c),source:"mic"}));const g=p?.01:.06;this.baselineHigh+=(h-this.baselineHigh)*g,this.baselineLow+=(r-this.baselineLow)*g,this.prevHigh=h,this.rafId=requestAnimationFrame(()=>this.loop())}}const X_=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];function q_(i){const t=i?.name||"",e=String(i?.message||"");return window.location.protocol==="file:"?"离线单文件受浏览器限制无法调用摄像头，请用公网 HTTPS 链接或桌面启动脚本打开":t==="NotAllowedError"||t==="PermissionDeniedError"||/denied|permission/i.test(e)?"摄像头权限被阻止：请点击浏览器地址栏左侧把「相机」设为「允许」后重试":t==="NotFoundError"||t==="DevicesNotFoundError"?"未检测到可用摄像头，请检查设备摄像头连接":t==="NotReadableError"||t==="TrackStartError"?"摄像头正被其他软件占用，请关闭后重试":e||"摄像头手势启动失败，请检查网络或浏览器权限"}class Y_{constructor({videoEl:t,canvasEl:e,statusEl:n,legendEl:s,pipEl:r,waitHintEl:a,fillLightEl:o,fillBtnEl:l,switchBtnEl:c,onGesture:h,onRotateVelocity:u,onStateChange:d}){this.videoEl=t,this.canvasEl=e,this.ctx=e?e.getContext("2d"):null,this.statusEl=n,this.legendEl=s||null,this.pipEl=r,this.waitHintEl=a||null,this.fillLightEl=o||null,this.fillBtnEl=l||null,this.switchBtnEl=c||null,this.onGesture=h,this.onRotateVelocity=u,this.onStateChange=d,this.procW=320,this.procH=240,this.worker=null,this.workerReady=!1,this.workerBusy=!1,this.assetBundle=null,this.resolvedMpBase=null,this.loadAbortController=null,this.active=!1,this.starting=!1,this.stream=null,this.rafId=null,this.lastSendAt=0,this.lastTriggerTime=0,this.lastTriggeredGesture="",this.stableGesture="",this.stableFrames=0,this.snapPrimedAt=0,this.prevThumbMiddle=1,this.lastVisualSnapAt=0,this.prevPalmX=null,this.prevPalmTime=0,this.twoHandStableGesture="",this.twoHandStableFrames=0,this.twoHandLastTriggerAt=0,this.twoHandGraceUntil=0,this.lowLightGain=!1,this.lastAvgLuma=128,this.lastVisualFilter="",this.lastStatusText="",this.lastLegendText="",this.fillLightOn=!1,this.videoDevices=[],this.deviceIdx=0}setStatusText(t){this.statusEl&&t!==this.lastStatusText&&(this.lastStatusText=t,this.statusEl.textContent=t)}setLegendText(t){this.legendEl&&t!==this.lastLegendText&&(this.lastLegendText=t,this.legendEl.textContent=t)}setWaitHint(t,e="",n=""){if(!this.waitHintEl)return;if(!t){this.waitHintEl.classList.add("hidden");return}const s=this.waitHintEl.querySelector(".gesture-wait-badge"),r=this.waitHintEl.querySelector(".gesture-wait-text");s&&e&&(s.textContent=e),r&&n&&(r.innerHTML=n),this.waitHintEl.classList.remove("hidden")}setFillLight(t){this.fillLightOn=!!t,this.fillLightEl?.classList.toggle("hidden",!this.fillLightOn),this.fillBtnEl&&(this.fillBtnEl.classList.toggle("active",this.fillLightOn),this.fillBtnEl.textContent=this.fillLightOn?"关补光":"补光")}toggleFillLight(){return this.setFillLight(!this.fillLightOn),this.fillLightOn}async refreshDevices(t){if(navigator.mediaDevices?.enumerateDevices)try{const e=await navigator.mediaDevices.enumerateDevices();if(this.videoDevices=e.filter(n=>n.kind==="videoinput"),t){const n=this.videoDevices.findIndex(s=>s.deviceId===t);n>=0&&(this.deviceIdx=n)}this.switchBtnEl?.classList.toggle("hidden",this.videoDevices.length<=1)}catch{}}async switchCamera(){if(!this.active||this.videoDevices.length<=1)return"";this.deviceIdx=(this.deviceIdx+1)%this.videoDevices.length;const t=this.videoDevices[this.deviceIdx],e=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:t.deviceId},width:{ideal:640},height:{ideal:480}},audio:!1});return this.stream?.getTracks().forEach(n=>n.stop()),this.stream=e,this.videoEl.srcObject=e,await this.videoEl.play(),this.worker?.postMessage({type:"reset"}),t.label||`摄像头 ${this.deviceIdx+1}`}async resolveMediaPipeBase(t){if(this.resolvedMpBase)return this.resolvedMpBase;const e=new URL("./",window.location.href).href,s=/\/holo\/?$/i.test(window.location.pathname)?[new URL("../mediapipe/",e).href,new URL("mediapipe/",e).href]:[new URL("mediapipe/",e).href,new URL("../mediapipe/",e).href];for(const r of s)try{if((await fetch(`${r}hand-worker.js`,{method:"HEAD",signal:t})).ok)return this.resolvedMpBase=r,r}catch{}return this.resolvedMpBase=s[0],this.resolvedMpBase}detectWasmSimd(){try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch{return!1}}async openAssetCache(){if(typeof caches>"u")return null;try{return await caches.open("winter-reverie-mp-v1")}catch{return null}}async fetchWithStallWatchdog(t,{signal:e,stallMs:n=18e3,onChunk:s}={}){const r=new AbortController,a=()=>r.abort();e?.addEventListener("abort",a,{once:!0});let o=null;const l=()=>{clearTimeout(o),o=setTimeout(()=>r.abort(new Error("STALL_TIMEOUT")),n)};try{l();const c=await fetch(t,{signal:r.signal,mode:"cors"});if(!c.ok)throw new Error(`HTTP ${c.status}`);if(!c.body||typeof c.body.getReader!="function"){const v=await c.arrayBuffer();return s?.(v.byteLength),new Uint8Array(v)}const h=c.body.getReader(),u=[];let d=0;for(;;){l();const{done:v,value:m}=await h.read();if(v)break;m?.byteLength&&(u.push(m),d+=m.byteLength,s?.(d))}const p=new Uint8Array(d);let g=0;for(const v of u)p.set(v,g),g+=v.byteLength;return p}finally{clearTimeout(o),e?.removeEventListener("abort",a)}}async fetchCachedOrMirrors({cache:t,cacheKey:e,urls:n,mime:s,signal:r,onChunk:a}){if(t)try{const l=await t.match(e);if(l&&l.ok){const c=new Uint8Array(await l.arrayBuffer());if(c.byteLength>1024)return a?.(c.byteLength),c}}catch{}let o=null;for(const l of n){if(r?.aborted)throw new Error("CANCELLED");try{const c=await this.fetchWithStallWatchdog(l,{signal:r,stallMs:18e3,onChunk:a});if(c.byteLength<1024)throw new Error("EMPTY");if(t)try{await t.put(e,new Response(c.slice().buffer,{headers:{"Content-Type":s}}))}catch{}return c}catch(c){if(r?.aborted)throw new Error("CANCELLED");o=c}}throw o||new Error("ALL_MIRRORS_FAILED")}async raceFastestMirror(t,e){if(t.length<=1)return{idx:0,bytes:null};const n=new AbortController,s=()=>n.abort();e?.addEventListener("abort",s,{once:!0});const r=setTimeout(()=>n.abort(),7e3);try{const a=await Promise.any(t.map((o,l)=>fetch(o,{mode:"cors",signal:n.signal}).then(async c=>{if(!c.ok)throw new Error(`HTTP ${c.status}`);const h=new Uint8Array(await c.arrayBuffer());if(h.byteLength<1024)throw new Error("SHORT");return{idx:l,bytes:h}})));return n.abort(),a}catch{return{idx:0,bytes:null}}finally{clearTimeout(r),e?.removeEventListener("abort",s)}}async prepareAssets(t){if(this.assetBundle)return this.assetBundle;const e=await this.resolveMediaPipeBase(t),n=window.location.hostname==="localhost"||window.location.hostname==="127.0.0.1"||/^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|100\.)/.test(window.location.hostname),s=this.detectWasmSimd(),r=s?"vision_wasm_internal.js":"vision_wasm_nosimd_internal.js",a=s?"vision_wasm_internal.wasm":"vision_wasm_nosimd_internal.wasm",o="0.10.35",l="cui-bijia/christmas-tree@main",c=n?null:await this.openAssetCache(),h=`https://winter-reverie.cache/mp-${o}/${r}`,u=`https://winter-reverie.cache/mp-${o}/${a}`,d=`https://winter-reverie.cache/mp-${o}/hand_landmarker.task`;let p=!1;if(c)try{const[A,L,S]=await Promise.all([c.match(h),c.match(u),c.match(d)]);p=!!(A&&L&&S)}catch{}const g=(A,L,S)=>{const _=Math.max(2,Math.min(100,Math.round(A)));this.setWaitHint(!0,L,`${S}<div class="gesture-progress-track"><div class="gesture-progress-fill" style="width:${_}%"></div></div>`),this.setStatusText(L.includes("%")?L:`${L}…`)};p?g(85,"本地缓存秒开中","已命中设备缓存，正在秒速唤醒手势线程…"):n?g(25,"加载本地手势模型","正在从本机读取手部识别引擎…"):g(5,"优选最快线路","正在匹配当前网络最快的加速节点…");let v=[`${e}wasm/`],m=[`${e}hand_landmarker.task`],f=null;if(!n){const A=[`https://fastly.jsdelivr.net/npm/@mediapipe/tasks-vision@${o}/wasm/`,`https://gcore.jsdelivr.net/npm/@mediapipe/tasks-vision@${o}/wasm/`,`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${o}/wasm/`,`${e}wasm/`],L=[`https://fastly.jsdelivr.net/gh/${l}/mediapipe/hand_landmarker.task`,`https://gcore.jsdelivr.net/gh/${l}/mediapipe/hand_landmarker.task`,`https://cdn.jsdelivr.net/gh/${l}/mediapipe/hand_landmarker.task`,`${e}hand_landmarker.task`];if(p)v=A,m=L;else{const S=await this.raceFastestMirror(A.map(R=>`${R}${r}`),t),_=S?.idx??0;f=S?.bytes||null,v=[A[_],...A.filter((R,V)=>V!==_)],m=[L[_],...L.filter((R,V)=>V!==_)]}}let w=f;if(w&&c)try{await c.put(h,new Response(w.slice().buffer,{headers:{"Content-Type":"text/javascript"}}))}catch{}if(w||(w=await this.fetchCachedOrMirrors({cache:c,cacheKey:h,urls:v.map(A=>`${A}${r}`),mime:"text/javascript",signal:t})),t?.aborted)throw new Error("CANCELLED");const b={wasm:0,model:0,startedAt:performance.now(),lastPaint:0},M=()=>{if(p)return;const A=performance.now();if(A-b.lastPaint<160)return;b.lastPaint=A;const L=b.wasm+b.model,S=Math.max(L,18.1*1024*1024),_=Math.min(96,8+L/S*88),R=7.8/18.1,V=(L/(1024*1024)*R).toFixed(1),F=Math.max(.3,(A-b.startedAt)/1e3),k=Math.round(L*R/1024/F),I=k>=1024?`${(k/1024).toFixed(1)} MB/s`:`${k} KB/s`;g(_,`加载手部模型 ${Math.round(_)}%`,`首次需缓存约 7.8 MB，之后秒开<br><strong>${V} / 7.8 MB</strong> · <strong>${I}</strong>`)},[D,P]=await Promise.all([this.fetchCachedOrMirrors({cache:c,cacheKey:u,urls:v.map(A=>`${A}${a}`),mime:"application/wasm",signal:t,onChunk:A=>{b.wasm=A,M()}}),this.fetchCachedOrMirrors({cache:c,cacheKey:d,urls:m,mime:"application/octet-stream",signal:t,onChunk:A=>{b.model=A,M()}})]);if(t?.aborted)throw new Error("CANCELLED");return g(98,"初始化手势引擎","模型已就绪，正在唤醒后台线程…"),this.assetBundle={mpBase:e,wasmLoaderPath:URL.createObjectURL(new Blob([w],{type:"text/javascript"})),wasmBinaryPath:URL.createObjectURL(new Blob([D],{type:"application/wasm"})),modelBytes:P},this.assetBundle}async initWorkerEngine(t){return this.workerReady&&this.worker?!0:!window.location.protocol.startsWith("http")||typeof Worker>"u"||typeof OffscreenCanvas>"u"||typeof createImageBitmap>"u"?!1:new Promise(e=>{try{const n=new Worker(`${t.mpBase}hand-worker.js?v=2`),s=setTimeout(()=>{n.terminate(),e(!1)},25e3);n.onerror=()=>{clearTimeout(s),n.terminate(),e(!1)},n.onmessage=a=>{const o=a.data;o&&(o.type==="ready"?(clearTimeout(s),this.worker=n,this.workerReady=!0,this.workerBusy=!1,n.onmessage=l=>this.handleWorkerResult(l.data),e(!0)):o.type==="error"&&(clearTimeout(s),n.terminate(),e(!1)))};const r=t.modelBytes.slice().buffer;n.postMessage({type:"init",baseUrl:t.mpBase,wasmLoaderPath:t.wasmLoaderPath,wasmBinaryPath:t.wasmBinaryPath,modelBuffer:r,numHands:2},[r])}catch{e(!1)}})}async start(){if(this.active)return!0;if(this.starting)return!1;this.starting=!0,this.pipEl.classList.remove("hidden"),this.setWaitHint(!0,"等待相机授权","请先点浏览器提示里的<br><strong>「允许访问摄像头」</strong>"),this.setStatusText("请先允许摄像头权限");try{if(window.location.protocol==="file:")throw new Error("FILE_PROTOCOL");if(!navigator.mediaDevices?.getUserMedia)throw new Error("当前浏览器不支持摄像头接口");if(this.stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:"user"},audio:!1}),!this.starting)return this.stream.getTracks().forEach(r=>r.stop()),this.stream=null,!1;const t=this.stream.getVideoTracks()[0];await this.refreshDevices(t?.getSettings?.()?.deviceId),this.videoEl.srcObject=this.stream,await this.videoEl.play(),await new Promise(r=>{if(this.videoEl.videoWidth>0)return r();const a=()=>{this.videoEl.removeEventListener("loadeddata",a),r()};this.videoEl.addEventListener("loadeddata",a),setTimeout(a,1200)});const e=this.videoEl.videoWidth||640,n=this.videoEl.videoHeight||480;this.procW=320,this.procH=Math.round(n/e*this.procW)||240,this.canvasEl&&(this.canvasEl.width=this.procW,this.canvasEl.height=this.procH),this.loadAbortController?.abort(),this.loadAbortController=new AbortController;const s=this.loadAbortController.signal;if(this.workerReady)this.worker.postMessage({type:"reset"});else{let r;try{r=await this.prepareAssets(s)}catch(o){if(s.aborted||o?.message==="CANCELLED")return!1;throw new Error("手部 AI 模型拉取超时，请切换 5G/Wi-Fi 重试（不影响触控观赏）")}if(!this.starting||s.aborted)return!1;const a=await this.initWorkerEngine(r);if(!this.starting||s.aborted)return!1;if(!a)throw new Error("当前浏览器暂不支持后台手势线程，建议用 Chrome / Edge / Safari 打开")}return this.setWaitHint(!1),this.active=!0,this.starting=!1,this.workerBusy=!1,this.prevPalmX=null,this.prevPalmTime=0,this.stableGesture="",this.stableFrames=0,this.twoHandStableGesture="",this.twoHandStableFrames=0,this.twoHandGraceUntil=0,this.lastSendAt=0,this.setStatusText("已就绪 · 举手即可控制全息树"),this.onStateChange?.(!0),this.loop(),!0}catch(t){this.starting=!1;const e=q_(t);throw this.stop(),new Error(e)}}stop(){this.active=!1,this.starting=!1,this.workerBusy=!1,this.loadAbortController?.abort(),this.loadAbortController=null,this.rafId&&(cancelAnimationFrame(this.rafId),this.rafId=null),this.stream&&(this.stream.getTracks().forEach(t=>t.stop()),this.stream=null),this.ctx&&this.canvasEl&&this.ctx.clearRect(0,0,this.canvasEl.width,this.canvasEl.height),this.onRotateVelocity?.(0),this.setFillLight(!1),this.videoEl.style.filter="",this.lastVisualFilter="",this.videoEl.srcObject=null,this.setWaitHint(!1),this.pipEl.classList.add("hidden"),this.onStateChange?.(!1)}drawSkeleton(t,e="#bce6ff"){if(!this.ctx||!this.canvasEl)return;const n=this.canvasEl.width,s=this.canvasEl.height;if(this.ctx.clearRect(0,0,n,s),!t)return;const r=Array.isArray(t[0])?t:[t],a=new Set([4,8,12,16,20]);for(let o=0;o<r.length;o++){const l=r[o];if(!l||l.length<21)continue;const c=Array.isArray(e)?e[o]||e[0]:e,h=u=>({x:(1-l[u].x)*n,y:l[u].y*s});this.ctx.strokeStyle=c,this.ctx.lineWidth=2.2,this.ctx.beginPath();for(const[u,d]of X_){const p=h(u),g=h(d);this.ctx.moveTo(p.x,p.y),this.ctx.lineTo(g.x,g.y)}this.ctx.stroke();for(let u=0;u<l.length;u++){const d=h(u);this.ctx.fillStyle=a.has(u)?"#ffffff":c,this.ctx.beginPath(),this.ctx.arc(d.x,d.y,a.has(u)?4.2:2.6,0,Math.PI*2),this.ctx.fill()}}}classify(t,e,{allowSnap:n=!0}={}){const s=this.procW/Math.max(1,this.procH),r=e?.length===21?e:t.map(D=>({x:D.x*s,y:D.y,z:D.z||0})),a=(D,P)=>Math.hypot(r[D].x-r[P].x,r[D].y-r[P].y,(r[D].z||0)-(r[P].z||0)),o=(D,P,A)=>{const L=r[P].x-r[D].x,S=r[P].y-r[D].y,_=(r[P].z||0)-(r[D].z||0),R=r[A].x-r[P].x,V=r[A].y-r[P].y,F=(r[A].z||0)-(r[P].z||0);return(L*R+S*V+_*F)/((Math.hypot(L,S,_)||1e-5)*(Math.hypot(R,V,F)||1e-5))>.32&&a(A,0)>a(P,0)*1.06},l=o(5,6,8),c=o(9,10,12),h=o(13,14,16),u=o(17,18,20),d=[l,c,h,u].filter(Boolean).length,p=Math.max(.04,a(0,9)),g=a(4,8)/p,v=a(4,12)/p,m=a(8,12)/p,f=performance.now();if(n){if(v<.36&&!h&&!u)this.snapPrimedAt=f;else if(this.snapPrimedAt>0&&f-this.snapPrimedAt<320&&v>.74&&v-this.prevThumbMiddle>.24&&f-this.lastVisualSnapAt>1100)return this.snapPrimedAt=0,this.lastVisualSnapAt=f,this.prevThumbMiddle=v,{id:"snap",label:"● 🫰 响指 · 开启麋鹿雪橇动画",color:"#7cf5ff",immediate:!0};this.prevThumbMiddle=v}if(l&&c&&!h&&!u&&m>.26)return{id:"peace",label:"● ✌️ V字 · 开启照片墙顺序播放",color:"#9ee6ff",isOpenLoose:!1,isFistLoose:!1};if(g<.38&&c&&h)return{id:"pinch",label:"● 👌 捏合 · 切下一张照片 / 换色",color:"#ffb8dc",isOpenLoose:!1,isFistLoose:!1};const w=d>=3&&l&&c&&(h||u)&&g>.44;if(d>=3&&l&&c&&(h||u)&&g>.5)return{id:"palm",label:"● ✋ 张掌 · 圣诞树炸裂成星海",color:"#ffe38d",isOpenLoose:!0,isFistLoose:!1};const b=(a(8,0)+a(12,0)+a(16,0)+a(20,0))/4,M=d===0&&b<p*1.24;return d===0&&b<p*1.18?{id:"fist",label:"● ✊ 握拳 · 收拢照片定格圣树",color:"#ff8ea8",isOpenLoose:!1,isFistLoose:!0}:{id:"move",label:"● 👋 挥手 · 旋转圣诞树与星环",color:"#bce6ff",isOpenLoose:w,isFistLoose:M}}handleWorkerResult(t){if(this.workerBusy=!1,!this.active||!t||t.type!=="result")return;const e=performance.now();this.lastAvgLuma=t.avgLuma??this.lastAvgLuma,this.lowLightGain=!!t.lowLightGain;const n=this.lowLightGain&&t.visualGain>1.05?`brightness(${t.visualGain.toFixed(2)}) contrast(1.18)`:"";n!==this.lastVisualFilter&&(this.lastVisualFilter=n,this.videoEl.style.filter=n);const s=Array.isArray(t.hands)&&t.hands.length>0?t.hands.filter(a=>a?.length===21):t.landmarks?.length===21?[t.landmarks]:[],r=Array.isArray(t.worldHands)&&t.worldHands.length>0?t.worldHands:t.worldLandmarks?[t.worldLandmarks]:[];if(s.length>=2){this.twoHandGraceUntil=e+680,this.prevPalmX=null,this.prevPalmTime=0,this.stableFrames=0,this.stableGesture="",this.snapPrimedAt=0,this.onRotateVelocity?.(0);const a=this.classify(s[0],r[0],{allowSnap:!1}),o=this.classify(s[1],r[1],{allowSnap:!1}),l=Math.hypot(s[0][9].x-s[1][9].x,s[0][9].y-s[1][9].y);let c="two_move",h="● 🙌 双手识别中 · 双手张开凝结全屏冰霜雾气",u="#9ee8ff";a.isOpenLoose&&o.isOpenLoose&&l>.14?(c="two_hands_open",h="● 🙌 双手张开 · 全屏凝结冰霜与升腾寒雾！",u="#84f6ff"):a.isFistLoose&&o.isFistLoose&&(c="two_hands_fist",h="● ✊✊ 双手握拳 · 融化退散冰霜雾气结界",u="#ffb4cc"),this.drawSkeleton(s,u),this.setStatusText(h),c===this.twoHandStableGesture?this.twoHandStableFrames++:(this.twoHandStableGesture=c,this.twoHandStableFrames=1),(c==="two_hands_open"||c==="two_hands_fist")&&this.twoHandStableFrames>=2&&e-this.twoHandLastTriggerAt>1400&&(this.twoHandLastTriggerAt=e,this.lastTriggerTime=e,this.lastTriggeredGesture=c,this.onGesture?.(c));return}if(this.twoHandStableGesture="",this.twoHandStableFrames=0,s.length===1){const a=s[0],o=r[0]||null,l=e<this.twoHandGraceUntil,c=this.classify(a,o,{allowSnap:!l});if(this.drawSkeleton(a,l?"#9ee8ff":c.color),this.setStatusText(l?"● ✨ 冰霜手势稳定过渡中…":c.label),l){this.prevPalmX=a[9].x,this.prevPalmTime=e,this.stableFrames=0,this.onRotateVelocity?.(0);return}const h=a[9].x;let u=0;if(this.prevPalmX!==null&&this.prevPalmTime>0){const p=Math.max(.02,Math.min(.18,(e-this.prevPalmTime)/1e3)),g=h-this.prevPalmX;u=Math.abs(g)/p,Math.abs(g)>.0025&&Math.abs(g)<.2?this.onRotateVelocity?.(Math.max(-3.6,Math.min(3.6,-g/p*3.4))):this.onRotateVelocity?.(0)}this.prevPalmX=h,this.prevPalmTime=e;const d=u>.58;d?(this.stableFrames=0,this.stableGesture="move",this.snapPrimedAt=0):c.id===this.stableGesture?this.stableFrames++:(this.stableGesture=c.id,this.stableFrames=1),c.immediate&&!d?(this.lastTriggerTime=e,this.lastTriggeredGesture=c.id,this.stableGesture=c.id,this.stableFrames=3,this.onGesture?.(c.id)):!d&&c.id!=="move"&&this.stableFrames>=3&&(c.id!==this.lastTriggeredGesture||e-this.lastTriggerTime>1600)&&e-this.lastTriggerTime>950&&(this.lastTriggerTime=e,this.lastTriggeredGesture=c.id,this.onGesture?.(c.id))}else this.drawSkeleton(null),this.prevPalmX=null,this.prevPalmTime=0,this.stableFrames=0,this.onRotateVelocity?.(0),this.lowLightGain&&this.lastAvgLuma<52&&!this.fillLightOn?this.setStatusText(`光线较暗(${this.lastAvgLuma}) · 可点「补光」`):this.setStatusText("距镜头 30~50cm 伸展手掌")}loop(){if(!this.active)return;const t=performance.now();this.videoEl.readyState>=2&&this.videoEl.videoWidth>0&&this.workerReady&&this.worker&&!this.workerBusy&&t-this.lastSendAt>=32&&(this.workerBusy=!0,this.lastSendAt=t,createImageBitmap(this.videoEl).then(e=>{if(!this.active||!this.worker){e.close(),this.workerBusy=!1;return}this.worker.postMessage({type:"frame",bitmap:e,ts:t,w:this.procW,h:this.procH},[e])}).catch(()=>{this.workerBusy=!1})),this.rafId=requestAnimationFrame(()=>this.loop())}}const j_=document.getElementById("canvas-root"),uh=document.getElementById("stage-label"),dh=document.getElementById("fps-badge"),$_=document.getElementById("snap-meter"),fh=document.getElementById("snap-meter-bar"),lo=document.getElementById("snap-flash"),Mu=document.getElementById("btn-dual"),ph=document.getElementById("dual-label"),Z_=document.getElementById("btn-sleigh"),Su=document.getElementById("btn-photos"),mh=document.getElementById("photos-label"),bu=document.getElementById("btn-upload-photos"),wu=document.getElementById("photo-input"),kl=document.getElementById("drop-overlay"),Eu=document.getElementById("btn-frost"),gh=document.getElementById("frost-label"),Tu=document.getElementById("btn-snap"),vh=document.getElementById("snap-label"),Au=document.getElementById("btn-gesture"),K_=document.getElementById("gesture-btn-label"),_h=document.getElementById("btn-music"),J_=document.getElementById("music-label"),Cu=document.getElementById("btn-fullscreen"),xh=document.getElementById("fullscreen-label"),Q_=document.getElementById("btn-clean"),ga=document.getElementById("btn-exit-clean"),tx=document.getElementById("dual-dock"),ex=document.getElementById("projector-hud"),cl=document.getElementById("btn-proj-pyramid"),hl=document.getElementById("btn-proj-prism"),yh=document.getElementById("btn-proj-bright"),nx=document.getElementById("btn-proj-exit"),Ru=document.getElementById("proj-tip"),oa=document.getElementById("merry-title"),ul=document.getElementById("noel-code-panel"),Pu=document.getElementById("noel-code-lines"),Rs=document.getElementById("noel-blessing"),dl=document.getElementById("noel-blessing-to"),fl=document.getElementById("noel-blessing-body"),la=document.getElementById("dual-blessing"),Mh=document.getElementById("db-to"),co=document.getElementById("db-lines"),Sh=document.getElementById("db-from"),ix=document.getElementById("btn-edit-blessing"),sx=document.getElementById("btn-share-blessing"),ki=document.getElementById("blessing-modal"),rx=document.getElementById("bm-close"),xs=document.getElementById("bm-to-input"),ar=document.getElementById("bm-body-input"),or=document.getElementById("bm-from-input"),ax=document.getElementById("bm-reset"),ox=document.getElementById("bm-copy-link"),lx=document.getElementById("bm-save"),ho=document.getElementById("toast");let bh=null;function Zt(i,t=2800){ho.textContent=i,ho.classList.add("visible"),clearTimeout(bh),bh=setTimeout(()=>ho.classList.remove("visible"),t)}let wh=null;function Lu(){lo&&(lo.classList.add("pulse"),clearTimeout(wh),wh=setTimeout(()=>lo.classList.remove("pulse"),160))}const Eh=[{ln:1,start:.1,end:.75,raw:"// Christmas Eve"},{ln:2,start:.8,end:1.45,raw:"const tree = new Pine();"},{ln:3,start:1.5,end:1.55,raw:""},{ln:4,start:1.6,end:2.55,raw:"const light = gift.open();"},{ln:5,start:2.75,end:3.75,raw:"await light.spiral();"},{ln:6,start:5,end:6,raw:"const dust = light.scatter();"},{ln:7,start:6.9,end:7.9,raw:"await dust.gather();"},{ln:8,start:8.3,end:8.35,raw:""},{ln:9,start:8.5,end:9.6,raw:"tree.formFrom(dust);"},{ln:10,start:10.6,end:10.65,raw:""},{ln:11,start:10.9,end:12.1,raw:"await dust.trace(ribbon);"},{ln:12,start:12.9,end:14,raw:"tree.tip = heart(dust);"},{ln:13,start:14.5,end:15.6,raw:'write("Merry Christmas");'}];function cx(i){if(!i)return"&nbsp;";const t=i.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");return t.startsWith("//")?`<span class="n-com">${t}</span>`:t.replace(/(".*?"?)/g,'<span class="n-str">$1</span>').replace(/\b(const|new|await)\b/g,'<span class="n-kw">$1</span>').replace(/\b(Pine|open|spiral|scatter|gather|formFrom|trace|heart|write)\b/g,'<span class="n-fn">$1</span>')}let pl="";function hx(i){let t=-1,e="";const n=[];for(let s=0;s<Eh.length;s++){const r=Eh[s];if(i<r.start)break;const a=r.raw.length===0?1:Math.min(1,(i-r.start)/Math.max(.05,r.end-r.start)),o=Math.round(r.raw.length*a);n.push({ln:r.ln,slice:r.raw.slice(0,o)}),t=s,e+=`${r.ln}:${o}|`}e!==pl&&(pl=e,Pu.innerHTML=n.map((s,r)=>{const a=r===t?'<span class="noel-cursor"></span>':"";return`<div class="noel-line"><span class="noel-ln">${s.ln}</span><span class="noel-txt">${cx(s.slice)}${a}</span></div>`}).join(""))}const Hi=new URLSearchParams(window.location.search),ux=_t[Hi.get("theme")]?Hi.get("theme"):"frost",dx=["frost","dual","cube","projector"].includes(Hi.get("view"))?Hi.get("view"):"frost",At={view:dx,stageMode:"auto",theme:ux,projectorLayout:"pyramid4",projectorBrightness:1.25,clean:!1,frostBorder:!1};document.body.dataset.theme=At.theme;document.body.dataset.view=At.view;const Ct={act:"text",explodeCur:0,explodeTarget:0,treeExplodeCur:0,treeExplodeTarget:0,sleighStartedAt:0,splitOffset:5,textScale:1,treeScale:.92},an=new bf;function Du(i,t){const e=i/Math.max(1,t);return e<.68?52:e<.95?46:40}const sn=new hn(Du(window.innerWidth,window.innerHeight),window.innerWidth/window.innerHeight,.1,120);sn.position.set(0,3.65,14.4);const ce=new n_({antialias:!In,alpha:!0,powerPreference:"high-performance"}),fx=In?1.15:1.5;let zn=Math.min(window.devicePixelRatio||1,fx);ce.setPixelRatio(zn);ce.setSize(window.innerWidth,window.innerHeight);ce.toneMapping=Lh;ce.toneMappingExposure=1.08;ce.setClearColor(0,0);j_.appendChild(ce.domElement);an.add(new mp("#8fb3dc",.68));const Iu=new fu("#fff2d4",1.75);Iu.position.set(5,10,8);an.add(Iu);const Uu=new fu("#78c6ff",1.35);Uu.position.set(-7,6,-6);an.add(Uu);const Js=new fp("#bce2ff",2.4,14,1.8);Js.position.set(0,3.4,1.2);an.add(Js);const Xs=k_({isMobile:In});an.add(Xs.group);const vn=E_({isMobile:In});vn.setPixelRatio(zn);an.add(vn.root);const Hl=A_();an.add(Hl.group);const lr=R_({isMobile:In});lr.setPixelRatio(zn);an.add(lr.group);const cr=z_({isMobile:In});cr.setPixelRatio(zn);an.add(cr.group);const fe=N_({camera:sn,onPreviewChange:(i,t,e,n)=>{i>=0&&Zt(n?`✌️ 照片顺序播放 (${i+1}/${t})：${e} · 握拳收拢 / 捏合手动切图`:`预览照片 ${i+1}/${t}：${e}（点击空白或张掌收回）`,2400)}});an.add(fe.group);const gi=G_({isMobile:In});gi.setPixelRatio(zn);gi.setAspect(window.innerWidth/Math.max(1,window.innerHeight));an.add(gi.group);const Xe=new s_(sn,ce.domElement);Xe.enableDamping=!0;Xe.dampingFactor=.06;Xe.enablePan=!1;Xe.minDistance=4.6;Xe.maxDistance=24;Xe.maxPolarAngle=Math.PI*.56;Xe.minPolarAngle=Math.PI*.12;Xe.target.set(0,2.95,0);Xe.update();const tn=new hn(36,1,.1,80),Gi=document.createElement("div");Gi.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);border:1px dashed rgba(130,195,255,0.42);pointer-events:none;z-index:8;display:none;border-radius:4px;";document.body.appendChild(Gi);let Rn=null;function ml(i,t){Rn={pos:new C(...i),target:new C(...t),t:0}}Xe.addEventListener("start",()=>{Rn=null});function Fu(){const i=window.innerWidth/Math.max(1,window.innerHeight),t=i<1.1?19.2:16.4,n=2*t*Math.tan(Wh.degToRad(sn.fov*.5))*i;return Ct.splitOffset=Math.max(2.6,Math.min(6.2,n*.25)),Ct.textScale=Math.max(.56,Math.min(1.06,Ct.splitOffset*1.48/6.4)),Ct.treeScale=Math.max(.62,Math.min(.95,Ct.splitOffset/4.8)),t}const Qs={active:!1,startedAt:0};function Gl(){Qs.active=!0,Qs.startedAt=performance.now(),At.view==="projector"&&Gn("frost"),Zt("圣诞老人与双驯鹿正在划过星空！")}const Fi={to:"TO: 亲爱的你",body:`世上本没有圣诞老人，
 所有的礼物与惊喜，
