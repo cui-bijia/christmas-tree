@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#040a16" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040a16'/%3E%3Cpolygon points='32,9 15,50 49,50' fill='none' stroke='%23bce4ff' stroke-width='2.4'/%3E%3Cpolygon points='32,4 35,12 43,12 37,17 39,24 32,20 25,24 27,17 21,12 29,12' fill='%23ffe39a'/%3E%3C/svg%3E" />
   <title>FROST · HOLO — 全息冰霜代码圣诞树</title>
-  <script type="module" crossorigin src="./assets/index-JFc7I196.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-D0pGHTbj.css">
+  <script type="module" crossorigin src="./assets/index-BsO7farI.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CVp05G7p.css">
 </head>
 <body data-view="frost" data-theme="frost" data-stage="auto">
   <!-- Subtle atmospheric floating code poetry backdrop (single-screen frost view) -->
@@ -127,7 +127,7 @@
         <button id="gesture-stop-btn" type="button" class="gesture-close" aria-label="关闭手势">×</button>
       </div>
     </div>
-    <div id="gesture-legend" class="gesture-legend">🫰 响指开麋鹿雪橇 · ✋ 张掌炸裂成星海 · ✊ 握拳聚回圣树 · ✌️ 比V顺序播照片 · 👌 捏合切图</div>
+    <div id="gesture-legend" class="gesture-legend">🙌 双手打开冰霜雾边 · ✊✊ 双拳融冰 · 🫰 响指开雪橇 · ✋ 张掌炸树 · ✌️ 比V播照片</div>
   </div>
 
   <!-- Hidden Photo Input -->
@@ -168,6 +168,16 @@
         <span id="photos-label">照片</span>
       </button>
       <button id="btn-upload-photos" type="button" class="icon-pill hidden" title="从相册/本地导入自己的照片挂入 3D 星环">+ 导入</button>
+      <button id="btn-frost" type="button" class="icon-pill" title="双手打开也可触发：全屏边缘镶嵌冰晶、溜边流光与升腾寒雾（快捷键 F）">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="2" x2="12" y2="22"></line>
+          <line x1="3.34" y1="7" x2="20.66" y2="17"></line>
+          <line x1="20.66" y1="7" x2="3.34" y2="17"></line>
+          <polyline points="9.5 4.5 12 7 14.5 4.5"></polyline>
+          <polyline points="9.5 19.5 12 17 14.5 19.5"></polyline>
+        </svg>
+        <span id="frost-label">冰霜</span>
+      </button>
       <button id="btn-snap" type="button" class="icon-pill" title="开启麦克风实时「打响指」触发：对着屏幕打个响指立刻召唤雪橇跨缝成树！">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 2v4"></path>
@@ -231,7 +241,7 @@
 
   <!-- Whisper-thin Dual-Stage 4-Act Performance Dock (visible ONLY in Dual-Stage mode!) -->
   <nav id="dual-dock" class="dual-dock hidden" aria-label="双面屏四幕演出控制">
-    <div id="dual-gesture-hint" class="dual-gesture-hint">🫰 打响指召麋鹿雪橇 · ✋ 张掌炸裂圣树 · ✊ 握拳聚回 · ✌️ 比V顺序播照片 · 👌 捏合切图</div>
+    <div id="dual-gesture-hint" class="dual-gesture-hint">🙌 双手打开冰霜雾边 · 🫰 打响指召雪橇 · ✋ 单手张掌炸树 · ✊ 握拳聚回 · ✌️ 比V播照片</div>
     <div class="dual-dock-row">
       <div class="dock-group">
         <button type="button" class="dock-btn active" data-dual-act="text">① 序幕文字</button>

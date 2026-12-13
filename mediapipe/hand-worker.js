@@ -111,7 +111,7 @@ self.onmessage = async (ev) => {
       landmarker = await HandLandmarker.createFromOptions(fileset, {
         baseOptions,
         runningMode: 'VIDEO',
-        numHands: 1,
+        numHands: Math.max(1, Math.min(2, Number(msg.numHands) || 1)),
         minHandDetectionConfidence: 0.12,
         minHandPresenceConfidence: 0.15,
         minTrackingConfidence: 0.12
@@ -176,18 +176,22 @@ self.onmessage = async (ev) => {
 
       if (res.landmarks && res.landmarks.length > 0) {
         missedFrames = 0;
-        const rawLm = res.landmarks[0];
-        const lm = usePaddedPass
-          ? rawLm.map((p) => ({
-              x: Math.max(0, Math.min(1, (p.x - padMargin) / padScale)),
-              y: Math.max(0, Math.min(1, (p.y - padMargin) / padScale)),
-              z: p.z
-            }))
-          : rawLm;
+        const mapHand = (rawLm) =>
+          usePaddedPass
+            ? rawLm.map((p) => ({
+                x: Math.max(0, Math.min(1, (p.x - padMargin) / padScale)),
+                y: Math.max(0, Math.min(1, (p.y - padMargin) / padScale)),
+                z: p.z
+              }))
+            : rawLm;
+        const allHands = res.landmarks.map(mapHand);
+        const allWorldHands = res.worldLandmarks || [];
         self.postMessage({
           type: 'result',
-          landmarks: lm,
-          worldLandmarks: res.worldLandmarks?.[0] || null,
+          landmarks: allHands[0],
+          worldLandmarks: allWorldHands[0] || null,
+          hands: allHands,
+          worldHands: allWorldHands,
           avgLuma: lastAvgLuma,
           lowLightGain,
           visualGain,
@@ -199,6 +203,8 @@ self.onmessage = async (ev) => {
           type: 'result',
           landmarks: null,
           worldLandmarks: null,
+          hands: [],
+          worldHands: [],
           avgLuma: lastAvgLuma,
           lowLightGain,
           visualGain,
